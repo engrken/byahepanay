@@ -31,7 +31,7 @@
   ],
   "schedules": {
     "auto-inactivate-stale-trips": {
-      "schedule": "*/15 * * * *",
+      "schedule": "0 * * * *",
       "timezone": "Asia/Manila",
       "path": "/api/ops/auto-inactivate",
       "requestMethod": "GET"
