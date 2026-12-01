@@ -1,3 +1,4 @@
+import { NextResponse } from 'next/server';
 import { handleSchedule } from '@vercel/schedules';
 import { getDb } from '@/lib/db';
 import {
@@ -9,7 +10,7 @@ import {
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
 
-export const POST = handleSchedule(async () => {
+const runScheduledInactivation = handleSchedule(async () => {
   const sql = getDb();
   if (!sql) throw new Error('BiyahePanay database is unavailable.');
 
@@ -44,9 +45,17 @@ export const POST = handleSchedule(async () => {
     select count(*)::int as deactivated_count from audited
   `;
 
-  const deactivatedCount = Number(rows[0]?.deactivated_count ?? 0);
   console.info('BiyahePanay scheduled trip inactivation completed', {
-    deactivatedCount,
+    deactivatedCount: Number(rows[0]?.deactivated_count ?? 0),
     cutoff,
   });
 });
+
+export async function GET(request: Request) {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  return runScheduledInactivation(request);
+}

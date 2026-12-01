@@ -29,20 +29,12 @@
       "schedule": "0 16 * * *"
     }
   ],
-  "functions": {
-    "app/api/ops/auto-inactivate/route.ts": {
-      "experimentalTriggers": [
-        {
-          "type": "schedule/v1beta"
-        }
-      ]
-    }
-  },
   "schedules": {
     "auto-inactivate-stale-trips": {
       "schedule": "*/15 * * * *",
       "timezone": "Asia/Manila",
-      "function": "api/ops/auto-inactivate"
+      "path": "/api/ops/auto-inactivate",
+      "requestMethod": "GET"
     }
   }
 }
